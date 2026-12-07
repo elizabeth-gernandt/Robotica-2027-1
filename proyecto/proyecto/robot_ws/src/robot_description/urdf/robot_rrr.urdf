@@ -1,0 +1,115 @@
+<!--
+  robot_rrr.urdf
+  ==============
+  Modelo del robot RRR (3 juntas rotacionales) escrito en URDF "plano", es
+  decir, cada eslabón y cada junta se escriben completos, sin macros.
+  Es el modelo que cargan rviz_bringup.launch.py y trajectory_bringup.launch.py.
+
+  Estructura (cadena cinemática):
+    base_link -(shoulder_joint)-> shoulder_link -(arm_joint)-> arm_link
+              -(forearm_joint)-> forearm_link
+  Cada eslabón móvil mide 0.3 m, igual que las longitudes l de Kinematics.py.
+-->
+<robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ================================================================
+       ESLABONES (links)
+       Cada <link> describe la parte visual de un cuerpo rígido:
+         geometry : forma y tamaño (caja, en metros)
+         origin   : desplazamiento de la geometría respecto al marco del
+                    eslabón (se recorre 0.15 m para que la caja empiece en
+                    la junta y no quede centrada en ella)
+         material : color RGBA
+       ================================================================ -->
+  <!--Descripción de los eslabones-->
+
+  <!-- Base: placa negra semitransparente de 0.5 x 0.5 x 0.1 m, bajada
+       0.05 m para que su cara superior quede en z = 0 -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.5 0.5 0.1"/>
+      </geometry>
+      <origin xyz="0 0 -0.05"/>
+      <material name="black">
+        <color rgba="0 0 0 0.5"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- Eslabones móviles: barras de 0.3 x 0.05 x 0.05 m (cian, magenta,
+       amarillo) a lo largo de su eje x local -->
+  <link name="shoulder_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0.15 0 0"/>
+      <material name="cyan">
+        <color rgba="0 1 1 1"/>
+      </material>
+    </visual>
+  </link>
+  <link name="arm_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0.15 0 0"/>
+      <material name="magenta">
+        <color rgba="1 0 1 1"/>
+      </material>
+    </visual>
+  </link>
+  <link name="forearm_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0.15 0 0"/>
+      <material name="yellow">
+        <color rgba="1 1 0 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- ================================================================
+       JUNTAS (joints)
+       Cada <joint> une un eslabón padre con un hijo:
+         type   : revolute (rotacional con límites)
+         axis   : eje de giro en el marco de la junta (z local)
+         limit  : límites de posición [rad], esfuerzo y velocidad
+         origin : posición (xyz) y orientación (rpy) de la junta respecto
+                  al marco del padre
+       Los nombres (shoulder_joint, arm_joint, forearm_joint) son los que
+       usan los mensajes JointState de los nodos de Python.
+       ================================================================ -->
+  <!--Descripción de las juntas-->
+
+  <!-- Hombro: en el origen de la base, girado 90° en x (rpy 1.57 0 0) para
+       que el eje z de giro quede horizontal y el brazo se mueva en el
+       plano XZ (equivale a T_0_1 en Kinematics.py) -->
+  <joint name="shoulder_joint" type="revolute"> <!--tipo de junta: revolute, prismatic, fixed-->
+    <parent link="base_link"/>
+    <child link="shoulder_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin rpy="1.57 0 0" xyz="0 0 0"/> <!--roll, pitch, yaw-->
+  </joint>
+  <!-- Codo: al final del eslabón del hombro (0.3 m en x) -->
+  <joint name="arm_joint" type="revolute"> <!--tipo de junta: revolute, prismatic, fixed-->
+    <parent link="shoulder_link"/>
+    <child link="arm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin xyz="0.3 0 0" rpy="0 0 0"/>
+  </joint>
+  <!-- Muñeca: al final del eslabón del brazo (0.3 m en x) -->
+  <joint name="forearm_joint" type="revolute"> <!--tipo de junta: revolute, prismatic, fixed-->
+    <parent link="arm_link"/>
+    <child link="forearm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin xyz="0.3 0 0"/>
+  </joint>
+</robot>
