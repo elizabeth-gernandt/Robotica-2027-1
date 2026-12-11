@@ -202,6 +202,7 @@ class Robot():
     # Euler: th[i+1] = th[i] + th_dot[i]*dt. La aceleración de las juntas
     # se aproxima con diferencias finitas.
     # Velocidades de las juntas como ecuación
+    # No queremos que la punta se desvie ni que pierda su orientación
     th_dot_eq = self.J_inv * Matrix([self.x_dot,
                                      self.z_dot,
                                      self.beta_dot])
